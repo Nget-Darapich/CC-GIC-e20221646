@@ -69,6 +69,20 @@ Copy this template to `cc-lab-YOUR_ID/kubernetes/README.md` in your own reposito
 4. `service.yaml` is the same file in both parts. What did it create on your computer, and what did it create on AWS?
 5. Compare EKS with the ECS service on Fargate from Lab 9. Name one thing you had to manage in this lab that Fargate managed for you, and one advantage of using Kubernetes.
 
+## Answers
+
+1. **Pod recreation:** The **ReplicaSet** (managed by the **Deployment**) made that happen. It uses a label selector to constantly watch running pods and compare the actual count against the desired replica count—when one was deleted, it immediately noticed the mismatch and created a replacement.
+
+2. **Scaled back to 3 pods:** Running `kubectl apply -f k8s/` overwrote the manual scale because `k8s/deployment.yaml` still had `replicas: 3`. To keep five pods, change `replicas: 3` to `replicas: 5` directly inside `deployment.yaml` before applying.
+
+3. **Role of `readinessProbe`:** During the rolling update, Kubernetes waited until each new v2 pod passed its `readinessProbe` before sending it traffic and before terminating an old v1 pod. This prevented users from hitting containers that weren't ready yet, keeping the site up with zero downtime.
+
+4. **`service.yaml` on local vs. AWS:** Both environments used `type: LoadBalancer`. On Docker Desktop, it mapped the service to `localhost`. On AWS EKS, it automatically provisioned an AWS Elastic Load Balancer (ELB) with a public DNS name ending in `.us-east-1.elb.amazonaws.com`.
+
+5. **EKS vs. ECS on Fargate:**
+   - **What I had to manage in EKS:** The worker nodes (creating the EC2 node group, draining, and uncordoning nodes for maintenance), whereas Fargate manages the underlying servers automatically.
+   - **Advantage of Kubernetes:** Portability—the exact same YAML files ran on both my laptop and AWS with almost no changes, avoiding vendor lock-in.
+   
 ## Problems and how I solved them (optional)
 
 ## AI note (optional)
@@ -77,8 +91,8 @@ One suggestion an AI tool gave you and how you checked it.
 
 ## Clean up
 
-- [ ] Application deleted with `kubectl delete -f k8s/`, and the load balancer is gone.
-- [ ] Node group `tickets-nodes` deleted, then cluster `tickets-eks` deleted.
-- [ ] ECR repository `tickets-web` deleted.
-- [ ] No EC2 instance is running.
-- [ ] Local application deleted and the Docker Desktop cluster stopped.
+- [x] Application deleted with `kubectl delete -f k8s/`, and the load balancer is gone.
+- [x] Node group `tickets-nodes` deleted, then cluster `tickets-eks` deleted.
+- [x] ECR repository `tickets-web` deleted.
+- [x] No EC2 instance is running.
+- [x] Local application deleted and the Docker Desktop cluster stopped.
